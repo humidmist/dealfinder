@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>DealFinder</title>
+    <style>
+        /* Ultra-Fast Faux-Glass Theme */
+        :root {
+            --bg-gradient: linear-gradient(135deg, #0f172a, #1e1b4b, #172554);
+            /* Replaced blur with slightly more opaque transparency for the glass look */
+            --glass-bg: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.2);
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #38bdf8;
+            --primary-hover: #0ea5e9;
+            --danger: rgba(239, 68, 68, 0.8);
+            --danger-hover: rgba(220, 38, 38, 1);
+            --success-bg: rgba(16, 185, 129, 0.15);
+            --success-border: #34d399;
+            --success-text: #6ee7b7;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+        
+        body { 
+            background: var(--bg-gradient); 
+            color: var(--text-main); 
+            padding: 1.5rem 1rem; 
+            line-height: 1.5; 
+            min-height: 100vh;
+        }
+        
+        .header { text-align: center; margin-bottom: 2rem; }
+        .header h1 { font-size: 2.2rem; font-weight: 700; letter-spacing: 1px; color: #fff; text-shadow: 0 2px 4px rgba(0,0,0,0.5); }
+        .header p { color: var(--text-muted); font-size: 0.95rem; margin-top: 0.5rem; }
+
+        .container { max-width: 1000px; margin: 0 auto; display: flex; flex-direction: column; gap: 1.5rem; }
+        
+        @media (min-width: 768px) {
+            .container { flex-direction: row; align-items: flex-start; }
+            .left-col { flex: 1; position: sticky; top: 1.5rem; }
+            .right-col { flex: 2; }
+        }
+
+        /* Lightning fast cards - no backdrop filter */
+        .card { 
+            background: var(--glass-bg); 
+            padding: 1.5rem; 
+            border-radius: 16px; 
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--glass-shadow);
+        }
+        .card h2 { font-size: 1.2rem; margin-bottom: 1.2rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--glass-border); font-weight: 500; }
+
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 500; margin-bottom: 0.5rem; color: var(--text-muted); }
+        input[type="text"], input[type="number"], textarea {
+            width: 100%; 
+            padding: 0.8rem; 
+            background: rgba(0, 0, 0, 0.25);
+            color: var(--text-main);
+            border: 1px solid var(--glass-border); 
+            border-radius: 8px; 
+            font-size: 1rem; 
+            transition: border-color 0.15s ease, background-color 0.15s ease; /* Faster transitions */
+            touch-action: manipulation; /* Removes tap delay */
+        }
+        input::placeholder, textarea::placeholder { color: rgba(255, 255, 255, 0.3); }
+        input:focus, textarea:focus { outline: none; border-color: var(--primary); background: rgba(0, 0, 0, 0.4); }
+        
+        button {
+            width: 100%; 
+            background-color: var(--primary); 
+            color: #0f172a; 
+            border: none; 
+            padding: 1rem; 
+            border-radius: 8px; 
+            font-size: 1rem;
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: background-color 0.15s ease;
+            box-shadow: 0 4px 12px rgba(56, 189, 248, 0.2);
+            touch-action: manipulation; /* Removes tap delay */
+        }
+        button:hover { background-color: var(--primary-hover); }
+        button:active { background-color: #0284c7; }
+
+        textarea { resize: vertical; min-height: 120px; }
+
+        .table-container { overflow-x: auto; margin-bottom: 1.5rem; padding-bottom: 0.5rem; }
+        .table-container::-webkit-scrollbar { height: 8px; }
+        .table-container::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); border-radius: 4px; }
+        .table-container::-webkit-scrollbar-thumb { background: var(--glass-border); border-radius: 4px; }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; min-width: 500px; }
+        th { font-size: 0.85rem; color: var(--text-muted); padding: 1rem 0.75rem; border-bottom: 1px solid var(--glass-border); white-space: nowrap; }
+        td { padding: 1rem 0.75rem; border-bottom: 1px solid rgba(255, 255, 255, 0.05); vertical-align: middle; }
+        
+        .best-deal { background-color: var(--success-bg); border-left: 4px solid var(--success-border); }
+        .best-deal td { color: var(--success-text); font-weight: 600; }
+        .best-deal-badge { display: inline-block; background: var(--success-border); color: #064e3b; font-size: 0.7rem; font-weight: bold; padding: 2px 6px; border-radius: 4px; margin-left: 8px; vertical-align: middle; }
+
+        .delete-btn { 
+            width: auto; 
+            padding: 0.5rem 0.8rem; 
+            background-color: var(--danger); 
+            color: white;
+            font-size: 0.8rem; 
+            box-shadow: none;
+        }
+        .delete-btn:hover { background-color: var(--danger-hover); }
+
+        .empty-state { text-align: center; color: var(--text-muted); padding: 2rem 0; font-size: 0.95rem; }
+
+        .credit {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.85rem;
+            color: rgba(255, 255, 255, 0.4);
+            letter-spacing: 0.5px;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h1>DealFinder</h1>
+        <p>Compare items to find the most cost-effective deal per 100 units.</p>
+    </div>
+
+    <div class="container">
+        <div class="left-col">
+            <div class="card">
+                <h2>Add Product</h2>
+                <!-- Wrapped in a form so mobile "Enter/Go" key triggers submission -->
+                <form id="addForm" onsubmit="addItem(event)">
+                    <div class="form-group">
+                        <label for="itemName">Product Name (Optional)</label>
+                        <input type="text" id="itemName" placeholder="e.g., Oil Brand A">
+                    </div>
+                    <div class="form-group">
+                        <label for="itemPrice">Price (₹)</label>
+                        <input type="number" id="itemPrice" placeholder="e.g., 110" step="0.01" min="0" inputmode="decimal">
+                    </div>
+                    <div class="form-group">
+                        <label for="itemQty">Quantity (grams, ml, etc.)</label>
+                        <input type="number" id="itemQty" placeholder="e.g., 825" step="0.01" min="0" inputmode="decimal">
+                    </div>
+                    <button type="submit">Add to Comparison</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="right-col">
+            <div class="card" style="margin-bottom: 1.5rem;">
+                <h2>Comparison Table</h2>
+                <div class="table-container">
+                    <table id="compareTable">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Price</th>
+                                <th>Quantity</th>
+                                <th>Price per 100 Units</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tableBody">
+                            <!-- Items will be injected here -->
+                        </tbody>
+                    </table>
+                    <div id="emptyState" class="empty-state">
+                        Add items using the form to start comparing.
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Comparison Notes</h2>
+                <textarea placeholder="Write down your thoughts, specific quality differences, or brand preferences here..."></textarea>
+            </div>
+        </div>
+    </div>
+
+    <div class="credit">
+        created by humidmist and Google Gemini
+    </div>
+
+    <script>
+        let products = [];
+        let productCounter = 1;
+
+        // Passed 'event' to handle form submission gracefully
+        function addItem(e) {
+            e.preventDefault(); // Prevents page reload on enter key
+
+            const nameInput = document.getElementById('itemName').value.trim();
+            const priceInput = parseFloat(document.getElementById('itemPrice').value);
+            const qtyInput = parseFloat(document.getElementById('itemQty').value);
+
+            if (isNaN(priceInput) || isNaN(qtyInput) || priceInput <= 0 || qtyInput <= 0) {
+                alert("Please enter valid positive numbers for both Price and Quantity.");
+                return;
+            }
+
+            const name = nameInput === '' ? `Item ${productCounter}` : nameInput;
+            const pricePer100 = (priceInput / qtyInput) * 100;
+
+            products.push({
+                id: Date.now(),
+                name: name,
+                price: priceInput,
+                qty: qtyInput,
+                ppu100: pricePer100
+            });
+
+            productCounter++;
+            
+            document.getElementById('itemName').value = '';
+            document.getElementById('itemPrice').value = '';
+            document.getElementById('itemQty').value = '';
+            
+            // Auto-focus logic strictly for desktop to prevent annoying mobile jumps
+            if (window.innerWidth > 768) {
+                document.getElementById('itemName').focus();
+            } else {
+                // Collapse mobile keyboard after submission for better UX
+                document.activeElement.blur(); 
+            }
+
+            renderTable();
+        }
+
+        function deleteItem(id) {
+            products = products.filter(p => p.id !== id);
+            renderTable();
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('tableBody');
+            const emptyState = document.getElementById('emptyState');
+            
+            tbody.innerHTML = '';
+
+            if (products.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            } else {
+                emptyState.style.display = 'none';
+            }
+
+            let minPpu100 = Math.min(...products.map(p => p.ppu100));
+
+            products.forEach(product => {
+                const isBestDeal = (product.ppu100 === minPpu100 && products.length > 1);
+                const row = document.createElement('tr');
+                
+                if (isBestDeal) {
+                    row.className = 'best-deal';
+                }
+
+                row.innerHTML = `
+                    <td>${product.name} ${isBestDeal ? '<span class="best-deal-badge">Best Deal</span>' : ''}</td>
+                    <td>₹${product.price.toFixed(2)}</td>
+                    <td>${product.qty}</td>
+                    <td>₹${product.ppu100.toFixed(2)}</td>
+                    <td><button class="delete-btn" onclick="deleteItem(${product.id})">Remove</button></td>
+                `;
+                tbody.appendChild(row);
+            });
+        }
+    </script>
+</body>
+</html>
